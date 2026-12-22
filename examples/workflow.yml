@@ -1,0 +1,29 @@
+# Save as .github/workflows/kubectl-pods.yml in your profile repo (github.com/<you>/<you>).
+name: Generate kubectl pods card
+
+on:
+  schedule:
+    - cron: "15 */6 * * *" # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: DreamsOfImran/kubectl-pods-card@v1
+        with:
+          output: dist/kubectl-pods.svg
+          # namespace: open-source
+          # max_pods: 8
+          # theme: tokyonight   # or github-dark, github-light
+
+      # Publish the SVG to an `output-kubectl` branch so it never clutters your main branch
+      - uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: output-kubectl
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

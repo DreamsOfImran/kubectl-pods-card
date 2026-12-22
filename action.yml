@@ -1,0 +1,53 @@
+name: "kubectl get pods README card"
+description: "Show your recent open source pull requests as an animated `kubectl get pods` terminal card for your GitHub profile README."
+author: "DreamsOfImran"
+branding:
+  icon: terminal
+  color: blue
+
+inputs:
+  username:
+    description: "GitHub user whose public pull requests are shown."
+    default: ${{ github.repository_owner }}
+  output:
+    description: "Path of the SVG file to write."
+    default: dist/kubectl-pods.svg
+  namespace:
+    description: "Text shown after `-n` in the command."
+    default: open-source
+  max_pods:
+    description: "Number of pull requests to show."
+    default: "8"
+  include_own_repos:
+    description: "Also show pull requests to your own repositories."
+    default: "false"
+  show_closed:
+    description: "Also show closed, unmerged pull requests as red `Error` pods."
+    default: "false"
+  theme:
+    description: "tokyonight, github-dark or github-light."
+    default: tokyonight
+  token:
+    description: "Token for the GitHub search API (raises the rate limit). Only public pull requests are ever shown."
+    default: ${{ github.token }}
+
+outputs:
+  path:
+    description: "Path of the written SVG."
+    value: ${{ steps.card.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - id: card
+      shell: bash
+      env:
+        KPC_USERNAME: ${{ inputs.username }}
+        KPC_OUTPUT: ${{ inputs.output }}
+        KPC_NAMESPACE: ${{ inputs.namespace }}
+        KPC_MAX_PODS: ${{ inputs.max_pods }}
+        KPC_INCLUDE_OWN_REPOS: ${{ inputs.include_own_repos }}
+        KPC_SHOW_CLOSED: ${{ inputs.show_closed }}
+        KPC_THEME: ${{ inputs.theme }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: echo "path=$(python3 "$GITHUB_ACTION_PATH/src/kubectl_pods.py")" >> "$GITHUB_OUTPUT"

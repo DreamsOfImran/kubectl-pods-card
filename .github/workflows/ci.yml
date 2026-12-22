@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest discover -s tests -v
+
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        theme: [tokyonight, github-dark, github-light]
+    steps:
+      - uses: actions/checkout@v6
+      - id: card
+        uses: ./
+        with:
+          username: DreamsOfImran
+          output: out/card.svg
+          theme: ${{ matrix.theme }}
+      - run: test -s "${{ steps.card.outputs.path }}" && python3 -c "import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])" out/card.svg
