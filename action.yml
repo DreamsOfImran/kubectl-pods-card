@@ -50,4 +50,4 @@ runs:
         KPC_SHOW_CLOSED: ${{ inputs.show_closed }}
         KPC_THEME: ${{ inputs.theme }}
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: echo "path=$(python3 "$GITHUB_ACTION_PATH/src/kubectl_pods.py")" >> "$GITHUB_OUTPUT"
+      run: out=$(python3 "$GITHUB_ACTION_PATH/src/kubectl_pods.py") && echo "path=$out" >> "$GITHUB_OUTPUT"
